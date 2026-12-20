@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Orion v9 : formulaire sans WhatsApp -->
+<!-- Orion v11 : envoi AJAX -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -443,13 +443,24 @@ const VH_PER_FRAME = 4.2;                 // longueur du défilement par image
     if (f.website.value) return; /* piège anti-robots */
     const btn = f.querySelector('button[type=submit]'), fr = document.documentElement.lang === 'fr', d = Object.fromEntries(new FormData(f));
     const lines = [`Prénom / Name: ${d.nom}`, `Téléphone / Phone: ${d.tel}`, `Moto / Bike: ${d.moto}`, `Service: ${d.service}`];
-    f.classList.remove('failed', 'sent'); btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = fr ? 'Envoi…' : 'Sending…';
-    /* envoi classique (méthode officielle FormSubmit) : la page part vers FormSubmit, qui renvoie ici avec ?sent=1 */
-    const add = (n, v) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i); };
-    add('_subject', 'Orion : nouvelle demande de ' + d.nom); add('_template', 'table'); add('_captcha', 'false');
-    add('_next', location.href.split('?')[0].split('#')[0] + '?sent=1&n=' + encodeURIComponent(d.nom) + (fr ? '&lang=fr' : '') + '#rdv');
-    f.website.disabled = true; f.action = 'https://formsubmit.co/' + MAIL; f.method = 'POST'; HTMLFormElement.prototype.submit.call(f); return;
-    btn.disabled = false; btn.textContent = btn.dataset.l; });
+    let err = document.getElementById('formerr');
+    if (!err) { err = document.createElement('p'); err.id = 'formerr'; err.setAttribute('role', 'alert'); err.style.cssText = 'display:none;margin:14px 0 0;padding:12px 14px;border:1px solid rgba(255,170,90,.45);border-radius:10px;color:#f3d2b0;font-size:.95rem;line-height:1.45'; f.appendChild(err); }
+    err.style.display = 'none'; f.classList.remove('failed', 'sent');
+    const orig = btn.innerHTML; btn.disabled = true; btn.textContent = fr ? 'Envoi…' : 'Sending…';
+    /* envoi AJAX FormSubmit : la page ne se recharge pas, le popup s'ouvre dès la confirmation */
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/' + MAIL, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ _subject: 'Orion : nouvelle demande de ' + d.nom, _template: 'table', _captcha: 'false', 'Prénom / Name': d.nom, 'Téléphone / Phone': d.tel, 'Moto / Bike': d.moto, 'Service': d.service }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw new Error('send');
+      f.reset(); openModal(d.nom);
+    } catch (x) {
+      err.textContent = fr ? "L'envoi n'a pas abouti. Réessayez dans un instant, ou écrivez-nous sur WhatsApp (bouton en bas de page)." : "Your request couldn't be sent. Please try again in a moment, or message us on WhatsApp (button at the bottom of the page).";
+      err.style.display = 'block';
+    } finally {
+      clearTimeout(timer); btn.disabled = false; btn.innerHTML = orig;
+    } });
 
   /* bouton WhatsApp : message prêt dans la langue de la page */
   const wa = document.getElementById('wa');
