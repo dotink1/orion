@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Orion v9 : formulaire sans WhatsApp -->
+<!-- Orion v10 : envoi instantané -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -447,8 +447,11 @@ const VH_PER_FRAME = 4.2;                 // longueur du défilement par image
     /* envoi classique (méthode officielle FormSubmit) : la page part vers FormSubmit, qui renvoie ici avec ?sent=1 */
     const add = (n, v) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i); };
     add('_subject', 'Orion : nouvelle demande de ' + d.nom); add('_template', 'table'); add('_captcha', 'false');
-    add('_next', location.href.split('?')[0].split('#')[0] + '?sent=1&n=' + encodeURIComponent(d.nom) + (fr ? '&lang=fr' : '') + '#rdv');
-    f.website.disabled = true; f.action = 'https://formsubmit.co/' + MAIL; f.method = 'POST'; HTMLFormElement.prototype.submit.call(f); return;
+    let fr_ = document.getElementById('fsframe'); if (!fr_) { fr_ = document.createElement('iframe'); fr_.name = fr_.id = 'fsframe'; fr_.style.display = 'none'; fr_.title = 'envoi'; document.body.appendChild(fr_); }
+    /* envoi dans un cadre caché : la page reste sur place et la popup s'affiche tout de suite */
+    f.website.disabled = true; f.action = 'https://formsubmit.co/' + MAIL; f.method = 'POST'; f.target = 'fsframe'; HTMLFormElement.prototype.submit.call(f);
+    f.querySelectorAll('input[type=hidden]').forEach(i => i.remove()); f.website.disabled = false; openModal(d.nom); setTimeout(() => f.reset(), 50);
+    btn.disabled = false; btn.textContent = btn.dataset.l; return;
     btn.disabled = false; btn.textContent = btn.dataset.l; });
 
   /* bouton WhatsApp : message prêt dans la langue de la page */
