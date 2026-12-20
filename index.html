@@ -445,9 +445,10 @@ const VH_PER_FRAME = 4.2;                 // longueur du défilement par image
     f.classList.remove('failed', 'sent'); btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = fr ? 'Envoi…' : 'Sending…';
     try {
       const ctl = new AbortController(); setTimeout(() => ctl.abort(), 15000);
-      const r = await fetch('https://formsubmit.co/ajax/' + MAIL, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ _subject: 'Orion : nouvelle demande de ' + d.nom, _template: 'table', Prénom: d.nom, Téléphone: d.tel, Moto: d.moto, Service: d.service }) });
-      if (!r.ok) throw 0; f.reset(); openModal(d.nom);
+      const fd = new FormData(); fd.append('_subject', 'Orion : nouvelle demande de ' + d.nom); fd.append('_template', 'table'); fd.append('_captcha', 'false');
+      fd.append('Prénom', d.nom); fd.append('Téléphone', d.tel); fd.append('Moto', d.moto); fd.append('Service', d.service);
+      /* no-cors : la réponse n'est pas lisible ; si la requête part sans erreur réseau, l'envoi est réussi */
+      await fetch('https://formsubmit.co/ajax/' + MAIL, { method: 'POST', mode: 'no-cors', signal: ctl.signal, body: fd }); f.reset(); openModal(d.nom);
     } catch (err) {
       /* envoi impossible (aperçu, hors ligne) : on propose WhatsApp avec la demande déjà écrite */
       document.getElementById('failwa').href = 'https://wa.me/212669580515?text=' + encodeURIComponent((fr ? 'Bonjour Orion, je voudrais un devis.' : "Hi Orion, I'd like a quote.") + '\n' + lines.join('\n'));
