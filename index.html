@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Orion v13 : popup immédiat, envoi du mail en arrière-plan -->
+<!-- Orion v14 : mobile plus fluide + avant/après + avis (formulaire FormSubmit v13 inchangé) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -148,6 +148,65 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
   .wrap{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.chap{transition:none}}
+/* en-têtes des nouvelles sections + apparition au défilement */
+#ba,#avis{position:relative;z-index:5;background:var(--bg);padding:clamp(80px,12vh,130px) clamp(16px,4vw,48px) 0}
+.shead{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px}
+.shead small{font:500 11px/1 var(--mono);color:var(--acc);letter-spacing:.18em;text-transform:uppercase}
+.shead h2{margin:12px 0 0;font:800 clamp(40px,6vw,88px)/.92 var(--disp);font-stretch:108%;letter-spacing:-.035em}
+.shead h2 em{font-style:normal;background:linear-gradient(100deg,#7fd6f2 0%,#2f7bff 30%,#bdf2ff 48%,#7fd6f2 56%,#2f7bff 80%,#7fd6f2 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(80,170,255,.35));animation:sheen 5s linear infinite}
+.shead p{max-width:380px;color:var(--dim);margin:0}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* avant / après */
+.ba{position:relative;max-width:1280px;margin:34px auto 0;aspect-ratio:16/9;border-radius:16px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;background:#0b0d11;user-select:none;-webkit-user-select:none;--p:50%;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;transform:scale(1.08);transition:transform 1.8s cubic-bezier(.2,.8,.2,1)}
+.ba.in img{transform:none}
+.ba .bef{position:absolute;inset:0;z-index:1;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.ba .shine{position:absolute;inset:0;z-index:1;pointer-events:none;clip-path:inset(0 0 0 var(--p));background:linear-gradient(105deg,transparent 42%,rgba(189,242,255,.16) 50%,transparent 58%);background-size:260% 100%;mix-blend-mode:screen;animation:bashine 7s ease-in-out infinite}
+@keyframes bashine{0%,50%{background-position:140% 0}100%{background-position:-40% 0}}
+.ba::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(90% 80% at 50% 55%,transparent 55%,rgba(5,7,11,.7))}
+.ba .line{position:absolute;top:0;bottom:0;left:var(--p);z-index:3;width:2px;margin-left:-1px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--acc) 16%,#fff 50%,var(--acc) 84%,transparent);box-shadow:0 0 16px rgba(127,214,242,.85),0 0 44px rgba(47,123,255,.45)}
+.ba .knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:rgba(5,7,11,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(238,242,246,.35),0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(127,214,242,.4);transition:transform .4s cubic-bezier(.2,.9,.2,1.3)}
+.ba .knob::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(127,214,242,.5);animation:kpulse 2.4s ease-out infinite}
+@keyframes kpulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.ba .knob svg{width:28px;height:28px}
+.ba:hover .knob,.ba.drag .knob{transform:scale(1.1)}
+.ba.used .knob::before{animation:none;opacity:0}
+.ba .tag{position:absolute;top:18px;z-index:3;padding:9px 13px;border-radius:99px;background:rgba(5,7,11,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;pointer-events:none;transition:opacity .3s}
+.ba .tag.l{left:18px}.ba .tag.r{right:18px;color:var(--acc);box-shadow:inset 0 0 0 1px rgba(127,214,242,.35)}
+.ba input{position:absolute;left:0;right:0;bottom:0;width:100%;height:44px;margin:0;opacity:0;cursor:ew-resize;z-index:4}
+.ba:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:3px}
+.ba-meta{max-width:1280px;margin:18px auto 0}
+/* avis */
+.revs{position:relative;margin:40px calc(-1 * clamp(16px,4vw,48px)) 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.rrow{display:flex;width:max-content;padding:12px 0;animation:marq var(--dur,70s) linear infinite}
+.rrow.r2{animation-direction:reverse;--dur:80s}
+.revs:hover .rrow{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(calc(-100% / 3))}}
+.rev{position:relative;flex:none;width:min(390px,80vw);margin-right:20px;padding:28px 26px 24px;border-radius:18px;background:linear-gradient(180deg,rgba(18,24,34,.92),rgba(7,9,14,.96));box-shadow:0 22px 50px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.2,.9,.2,1.2),box-shadow .4s}
+.rev::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(127,214,242,.55),rgba(238,242,246,.07) 38%,rgba(238,242,246,.07) 62%,rgba(47,123,255,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.rev:hover{transform:translateY(-6px);box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 40px rgba(127,214,242,.16)}
+.rev .qm{position:absolute;top:6px;right:22px;font:800 96px/1 var(--disp);color:rgba(127,214,242,.1);pointer-events:none}
+.rev .stars{font-size:15px;letter-spacing:.22em;background:linear-gradient(90deg,#bdf2ff,#7fd6f2 50%,#2f7bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(127,214,242,.45))}
+.rev p{margin:14px 0 22px;color:#dfe5ec;font-size:16px;line-height:1.55}
+.rev .who{display:flex;align-items:center;gap:12px}
+.rev .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 16px/1 var(--disp);background:radial-gradient(circle at 30% 25%,#1b2636,#070a10);box-shadow:inset 0 0 0 1px rgba(127,214,242,.55),0 0 18px rgba(127,214,242,.22)}
+.rev b{display:block;font-weight:700;font-size:15px}
+.rev small{display:block;margin-top:4px;font:500 11px/1.3 var(--mono);color:var(--dim);letter-spacing:.06em}
+.rev .svc{margin-left:auto;padding:7px 10px;border-radius:99px;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);box-shadow:inset 0 0 0 1px rgba(127,214,242,.3);white-space:nowrap}
+/* téléphone et « réduire les animations » : avis en carrousel à faire glisser au doigt */
+.revs.simple{-webkit-mask:none;mask:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 clamp(16px,4vw,48px)}
+.revs.simple::-webkit-scrollbar{display:none}
+.revs.simple .rrow{animation:none}
+.revs.simple .rev{scroll-snap-align:center}
+@media (max-width:820px){
+  .ba{border-radius:0;margin:24px calc(-1 * clamp(16px,4vw,48px)) 0;box-shadow:none}
+  .ba .knob{width:52px;height:52px;margin:-26px 0 0 -26px}
+  .ba .tag{top:14px}.ba .tag.l{left:14px}.ba .tag.r{right:14px}
+  #ba,#avis{padding-top:70px}
+  .rev p{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.ba img{transform:none;transition:none}.ba .shine,.ba .knob::before,.shead h2 em{animation:none}}
 </style>
 </head>
 <body>
@@ -174,6 +233,25 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
   <div class="head"><div><small style="font:500 11px/1 var(--mono);color:var(--acc);letter-spacing:.18em;text-transform:uppercase" data-t="s0s">360° view</small><h2 data-t="s0">Spin it.</h2></div><p data-t="s0p">Drag across the bike to see it from every angle, just like in the workshop.</p></div>
   <div class="turn" id="turn"><canvas id="tc"></canvas><span class="drag" data-t="drag">⟷ Drag to rotate</span><input type="range" id="tr" min="0" max="1000" value="0" aria-label="Rotate the bike" data-ta="aria-label|a3"></div>
   <div class="chips"><span class="on"><i style="background:#16181c"></i><span data-t="ch1">Matte black</span></span><span><i style="background:#7d8084"></i><span data-t="ch2">Nardo grey · coming soon</span></span><span><i style="background:#9fd8f0"></i><span data-t="ch3">Ice blue · coming soon</span></span><span><i style="background:#a3111a"></i><span data-t="ch4">Red · coming soon</span></span></div>
+</section>
+
+<section id="ba" aria-label="Before and after" data-ta="aria-label|a5">
+  <div class="shead rv"><div><small data-t="b0s">Before / After</small><h2 data-t="b0">Same bike. <em>New skin.</em></h2></div><p data-t="b0p">Drag the line to compare: factory matte black on the left, our gloss ice-blue wrap on the right.</p></div>
+  <!-- AVANT / APRÈS : pour changer les photos, remplace ba/avant.webp et ba/apres.webp (même cadrage, format 16/9) -->
+  <div class="ba rv" id="baBox">
+    <img src="ba/apres.webp" alt="The bike after the gloss ice-blue wrap" data-ta="alt|a6" loading="lazy" decoding="async">
+    <div class="shine" aria-hidden="true"></div>
+    <div class="bef"><img src="ba/avant.webp" alt="The same bike before, in matte black" data-ta="alt|a7" loading="lazy" decoding="async"></div>
+    <span class="tag l" data-t="bav">Before</span><span class="tag r" data-t="bap">After</span>
+    <div class="line" aria-hidden="true"><span class="knob"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M11 8 5 14l6 6M17 8l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <input type="range" min="0" max="100" step="0.5" value="50" aria-label="Compare before and after" data-ta="aria-label|a8">
+  </div>
+  <div class="chips ba-meta rv"><span class="on" data-t="bm1">Full wrap</span><span data-t="bm2">Gloss ice blue</span><span data-t="bm3">2 days in the workshop</span><span data-t="bm4">Original paint protected</span></div>
+</section>
+
+<section id="avis" aria-label="Customer reviews" data-ta="aria-label|a10">
+  <div class="shead rv"><div><small data-t="v0s">Reviews</small><h2 data-t="v0">They ride <em>prouder.</em></h2></div><p data-t="v0p">What riders tell us when they pick up their bike.</p></div>
+  <div class="revs rv" id="revs"></div>
 </section>
 
 <section id="rdv">
@@ -281,7 +359,24 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
  "a1": "Le film de l'atelier",
  "a2": "La moto en 360",
  "a3": "Faire tourner la moto",
- "a4": "Modèle et année"
+ "a4": "Modèle et année",
+ "b0s": "Avant / Après",
+ "b0": "Même moto. <em>Nouvelle peau.</em>",
+ "b0p": "Fais glisser la ligne pour comparer : noir mat d'origine à gauche, notre covering bleu glacier brillant à droite.",
+ "bav": "Avant",
+ "bap": "Après",
+ "bm1": "Covering complet",
+ "bm2": "Bleu glacier brillant",
+ "bm3": "2 jours à l'atelier",
+ "bm4": "Peinture d'origine protégée",
+ "v0s": "Avis clients",
+ "v0": "Ils roulent <em>plus fiers.</em>",
+ "v0p": "Ce que les motards nous disent en récupérant leur moto.",
+ "a5": "Avant et après",
+ "a6": "La moto après le covering bleu glacier brillant",
+ "a7": "La même moto avant, en noir mat",
+ "a8": "Comparer avant et après",
+ "a10": "Avis clients"
 };
   const EN = {}, TITLE = {en: 'Orion · Motorcycle wrap & detailing', fr: 'Orion · Covering et detailing moto'};
   document.querySelectorAll('[data-t]').forEach(e => EN[e.dataset.t] = e.innerHTML);
@@ -320,23 +415,35 @@ const VH_PER_FRAME = 4.2;                 // longueur du défilement par image
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const film = document.getElementById('film'), cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const frames = []; const portrait = innerWidth / innerHeight < .8;
-  CLIPS.forEach((c, ci) => { for (let i = 1; i <= c.n; i++) frames.push({ src: `${c.dir}/${String(i).padStart(3, '0')}.webp`, clip: ci, img: null, key: `${ci}-${i}` }); });
+  /* MOBILE : on charge 1 image sur 2 (1 sur 3 en mode économie de données). Les fondus entre images rendent la différence invisible,
+     et le téléphone a 2 fois moins d'images à télécharger, décoder et garder en mémoire. */
+  const MOBILE = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+  const conn = navigator.connection || {}, SAVE = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+  const STEP = SAVE ? 3 : (MOBILE ? 2 : 1), DPR_MAX = MOBILE ? 1.5 : 2;
+  window.__orion = { MOBILE, STEP, DPR_MAX };
+  CLIPS.forEach((c, ci) => { for (let i = 1; i <= c.n; i += STEP) frames.push({ src: `${c.dir}/${String(i).padStart(3, '0')}.webp`, clip: ci, img: null, key: `${ci}-${i}` }); });
   const F = frames.length, BG = '#05070b';
-  film.style.setProperty('--h', Math.round(F * VH_PER_FRAME + 100) + 'vh');
+  film.style.setProperty('--h', Math.round(F * VH_PER_FRAME * STEP + 100) + 'vh'); /* même longueur de défilement sur mobile et ordinateur */
 
-  /* chargement : la première image de chaque plan, puis tout dans l'ordre */
+  /* chargement : la première image de chaque plan, puis les images les plus proches de l'endroit où se trouve le visiteur */
   let loaded = 0;
   const cache = new Map();
   const load = f => { if (f.img) return Promise.resolve(); let p = cache.get(f.src);
     if (!p) { p = new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => res(null); im.src = f.src; }); cache.set(f.src, p); }
     return p.then(im => { if (im) { f.img = im; loaded++; } }); };
-  const firsts = []; let k = 0; CLIPS.forEach(c => { firsts.push(frames[k]); k += c.n; });
+  const firsts = []; for (let ci = 0; ci < CLIPS.length; ci++) { const f0 = frames.find(f => f.clip === ci); if (f0) firsts.push(f0); }
   load(frames[0]).then(() => { document.getElementById('load').classList.add('off'); draw(0, true); });
-  (async () => { await Promise.all(firsts.map(load)); for (let i = 0; i < F; i += 6) { const batch = []; for (let j = i; j < Math.min(F, i + 6); j++) batch.push(load(frames[j])); await Promise.all(batch); } })();
+  let inflight = 0; const PAR = MOBILE ? 4 : 6;
+  function pick() { const c = Math.round(cur || 0); for (let d = 0; d < F; d++) { for (const j of [c + d, c - d]) { const f = frames[j]; if (f && !f.img && !f.busy) { f.busy = true; return f; } } } return null; }
+  function pump() { while (inflight < PAR) { const f = pick(); if (!f) return; inflight++; load(f).then(() => { inflight--; pump(); }); } }
+  Promise.all(firsts.map(load)).then(pump);
 
-  /* dessin : image en plein écran, fondue avec la suivante pour un mouvement fluide */
-  function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); }
-  size(); addEventListener('resize', () => { size(); draw(cur, true); });
+  /* dessin : image en plein écran, fondue avec la suivante pour un mouvement fluide.
+     La taille vient de l'écran du film (100svh) : quand la barre d'adresse du téléphone apparaît ou disparaît, on ne redessine pas tout. */
+  let cw = 0, ch = 0;
+  function size() { const d = Math.min(devicePixelRatio || 1, DPR_MAX), r = cv.getBoundingClientRect(), W = Math.round(r.width * d), H = Math.round(r.height * d);
+    if (W === cw && H === ch) return false; cw = cv.width = W; ch = cv.height = H; return true; }
+  size(); addEventListener('resize', () => { if (size()) draw(cur, true); });
   function nearest(i) { for (let d = 0; d < F; d++) { if (frames[i - d]?.img) return frames[i - d]; if (frames[i + d]?.img) return frames[i + d]; } return null; }
   function blit(f, a) {
     const im = f.img, c = CLIPS[f.clip], W = cv.width, H = cv.height;
@@ -396,10 +503,14 @@ const VH_PER_FRAME = 4.2;                 // longueur du défilement par image
   /* moto qui tourne : glisser = tourner, sinon elle tourne doucement toute seule */
   (() => {
     const N = 96, box = document.getElementById('turn'), c = document.getElementById('tc'), x = c.getContext('2d'), range = document.getElementById('tr');
-    const imgs = new Array(N); let started = false, pos = 0, target = 0, last = -1, dragging = false, sx = 0, sp = 0, idleT = 0, dir = 1;
-    function fit() { const d = Math.min(devicePixelRatio || 1, 2), r = box.getBoundingClientRect(); c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); last = -1; }
-    function start() { if (started) return; started = true; fit(); for (let i = 0; i < N; i++) { const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[i] = im; if (i === 0) last = -1; }; im.src = `s/${String(i + 1).padStart(3, '0')}.webp`; } }
+    const imgs = new Array(N); let started = false, visible = false, pos = 0, target = 0, last = -1, dragging = false, sx = 0, sp = 0, idleT = 0, dir = 1;
+    const { STEP, DPR_MAX } = window.__orion; /* mobile : 1 image sur 2, résolution un peu plus basse */
+    function fit() { const d = Math.min(devicePixelRatio || 1, DPR_MAX), r = box.getBoundingClientRect(), W = Math.round(r.width * d), H = Math.round(r.height * d);
+      if (W !== c.width || H !== c.height) { c.width = W; c.height = H; last = -1; } }
+    function start() { if (started) return; started = true; fit(); for (let i = 0; i < N; i += Math.min(STEP, 2)) { const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[i] = im; if (i === 0) last = -1; }; im.src = `s/${String(i + 1).padStart(3, '0')}.webp`; } }
     new IntersectionObserver(e => { if (e[0].isIntersecting) start(); }, { rootMargin: '600px' }).observe(box);
+    /* on ne dessine la moto que lorsqu'elle est à l'écran (économise la batterie et garde le défilement fluide) */
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) last = -1; }).observe(box);
     addEventListener('resize', () => started && fit());
     const used = () => box.classList.add('used');
     box.addEventListener('pointerdown', e => { if (e.target === range) return; dragging = true; sx = e.clientX; sp = target; box.setPointerCapture(e.pointerId); used(); });
@@ -408,21 +519,82 @@ const VH_PER_FRAME = 4.2;                 // longueur du défilement par image
     range.addEventListener('input', () => { target = range.value / 1000 * (N - 1); idleT = 0; used(); });
     function near(i) { for (let d = 0; d < N; d++) { if (imgs[i - d]) return imgs[i - d]; if (imgs[i + d]) return imgs[i + d]; } return null; }
     function tick(t) {
-      if (started) {
+      if (started && visible) {
         idleT += 1 / 60;
         if (!dragging && idleT > 3 && !reduce) { target += dir * .12; if (target >= N - 1) { target = N - 1; dir = -1; } if (target <= 0) { target = 0; dir = 1; } }
         pos += (target - pos) * (reduce ? 1 : (dragging ? .35 : .12));
-        const i = Math.floor(pos), f = pos - i, key = i * 100 + Math.round(f * 40);
-        if (key !== last) { const a = near(i); if (a) { last = key;
+        /* fondu entre l'image chargée juste avant et celle juste après (sur mobile, une sur deux) */
+        let ai = Math.floor(pos); while (ai > 0 && !imgs[ai]) ai--; let bi = ai + 1; while (bi < N - 1 && !imgs[bi]) bi++;
+        const f = imgs[ai] && imgs[bi] ? Math.max(0, Math.min(1, (pos - ai) / (bi - ai))) : 0, key = ai * 100 + Math.round(f * 40);
+        if (key !== last) { const a = imgs[ai] || near(ai); if (a) { last = key;
           const W = c.width, H = c.height, s = Math.max(W / a.width, H / a.height), w = a.width * s, h = a.height * s;
           x.globalAlpha = 1; x.drawImage(a, (W - w) / 2, (H - h) / 2, w, h);
-          const b = imgs[i + 1]; if (b && f > .02) { x.globalAlpha = f; x.drawImage(b, (W - w) / 2, (H - h) / 2, w, h); x.globalAlpha = 1; } } }
+          const b = imgs[ai] && imgs[bi]; if (b && f > .02) { x.globalAlpha = f; x.drawImage(b, (W - w) / 2, (H - h) / 2, w, h); x.globalAlpha = 1; } } }
         range.value = Math.round(pos / (N - 1) * 1000);
       }
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
   })();
+
+  /* apparition douce des nouvelles sections au défilement */
+  const rvIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rvIO.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.rv').forEach(el => rvIO.observe(el));
+
+  /* AVANT / APRÈS : on glisse la ligne (souris, doigt ou flèches du clavier). À l'arrivée, la ligne fait un aller-retour pour montrer le geste. */
+  (() => {
+    const box = document.getElementById('baBox'); if (!box) return;
+    const range = box.querySelector('input'), tl = box.querySelector('.tag.l'), tr = box.querySelector('.tag.r');
+    let p = 50, tp = 50, drag = false, raf = 0, touched = false;
+    const step = () => { raf = 0; p += (tp - p) * (drag ? .5 : .14); if (Math.abs(tp - p) < .05) p = tp;
+      box.style.setProperty('--p', p + '%'); range.value = p;
+      tl.style.opacity = Math.min(1, p / 16); tr.style.opacity = Math.min(1, (100 - p) / 16);
+      if (p !== tp) raf = requestAnimationFrame(step); };
+    const go = v => { tp = Math.max(0, Math.min(100, v)); if (reduce) { p = tp; } if (!raf) raf = requestAnimationFrame(step); };
+    const fromX = x => { const r = box.getBoundingClientRect(); return (x - r.left) / r.width * 100; };
+    const use = () => { touched = true; box.classList.add('used'); };
+    box.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; drag = true; use(); box.classList.add('drag');
+      if (e.pointerType === 'mouse') go(fromX(e.clientX)); box.setPointerCapture(e.pointerId); });
+    box.addEventListener('pointermove', e => { if (drag) go(fromX(e.clientX)); });
+    const end = () => { drag = false; box.classList.remove('drag'); };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    range.addEventListener('input', () => { use(); go(+range.value); });
+    if (!reduce) new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect();
+      [[350, 26], [1250, 74], [2150, 50]].forEach(([t, v]) => setTimeout(() => { if (!touched) go(v); }, t)); }, { threshold: .55 }).observe(box);
+  })();
+
+  /* AVIS CLIENTS
+     ⚠ AVIS D'EXEMPLE pour la démo : remplace-les par les vrais avis du client avant la mise en ligne d'un vrai atelier.
+     Pour chaque avis : prénom, moto, service (en/fr) et texte (en/fr). */
+  const REVIEWS = [
+    { n: 'Karim', bike: 'Yamaha R1', s: { en: 'Wrap', fr: 'Covering' },
+      t: { en: 'The ice-blue wrap is flawless: no bubbles, even in the curves of the fairing. It looks like a factory paint job.', fr: "Le covering bleu glacier est parfait : aucune bulle, même dans les courbes du carénage. On dirait une peinture d'usine." } },
+    { n: 'Sofia', bike: 'Ducati Panigale V4', s: { en: 'Ceramic', fr: 'Céramique' },
+      t: { en: 'Since the ceramic coating, water just beads off and the bike is clean in five minutes. Worth every penny.', fr: "Depuis la céramique, l'eau perle toute seule et la moto se lave en cinq minutes. Ça valait le coup." } },
+    { n: 'Mehdi', bike: 'BMW S 1000 RR', s: { en: 'Wash', fr: 'Lavage' },
+      t: { en: 'Spotless down to the rims and the chain. They even sent me photos while they were working on it.', fr: "Impeccable jusqu'aux jantes et à la chaîne. Ils m'ont même envoyé des photos pendant le travail." } },
+    { n: 'Yassine', bike: 'Kawasaki Z900', s: { en: 'Polish', fr: 'Polish' },
+      t: { en: 'The swirl marks on the tank are gone. In the sun it looks like a mirror.', fr: 'Les micro-rayures du réservoir ont disparu. Au soleil, c\'est un vrai miroir.' } },
+    { n: 'Inès', bike: 'Triumph Street Triple', s: { en: 'Matte wrap', fr: 'Covering mat' },
+      t: { en: 'Satin matte black, clean edges and delivered on time. I recommend them without hesitation.', fr: 'Noir mat satiné, finitions propres et délai respecté. Je recommande les yeux fermés.' } },
+    { n: 'Omar', bike: 'Honda CBR 650R', s: { en: 'Ceramic', fr: 'Céramique' },
+      t: { en: 'Professional welcome, clear explanations, and the bike still shines after three months on the road.', fr: 'Accueil pro, explications claires, et la moto brille encore après trois mois de route.' } }
+  ];
+  const revs = document.getElementById('revs'), simpleMQ = matchMedia('(max-width: 820px), (prefers-reduced-motion: reduce)');
+  function renderReviews() {
+    const L = document.documentElement.lang === 'fr' ? 'fr' : 'en', simple = simpleMQ.matches;
+    const card = (r, hidden) => `<article class="rev"${hidden ? ' aria-hidden="true"' : ''}><span class="qm" aria-hidden="true">“</span>`
+      + `<span class="stars" role="img" aria-label="5/5">★★★★★</span><p>${r.t[L]}</p>`
+      + `<div class="who"><span class="av" aria-hidden="true">${r.n[0]}</span><span><b>${r.n}</b><small>${r.bike}</small></span><span class="svc">${r.s[L]}</span></div></article>`;
+    const half = Math.ceil(REVIEWS.length / 2), rows = simple ? [REVIEWS] : [REVIEWS.slice(0, half), REVIEWS.slice(half)];
+    revs.classList.toggle('simple', simple);
+    /* ordinateur : 2 rangées qui défilent en sens inverse (chaque rangée est répétée 3 fois pour une boucle sans coupure) */
+    revs.innerHTML = rows.map((row, k) => `<div class="rrow${k ? ' r2' : ''}">`
+      + (simple ? row.map(r => card(r)) : [0, 1, 2].flatMap(n => row.map(r => card(r, n > 0)))).join('') + '</div>').join('');
+  }
+  renderReviews();
+  document.getElementById('lang').addEventListener('click', () => setTimeout(renderReviews));
+  simpleMQ.addEventListener('change', renderReviews);
 
   /* formulaire : envoie la demande par e-mail (FormSubmit, en AJAX, sans recharger la page). Si l'envoi échoue, un message s'affiche sous le formulaire. */
   const MAIL = 'omniweb.ma@gmail.com';
